@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imperium Dental Lab</title>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦷</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  :root {
+    --primary: #8b5cf6; --secondary: #06b6d4; --gold: #f59e0b;
+    --bg-dark: #0f172a; --glass-border: rgba(255, 255, 255, 0.1); --text-light: #f8fafc;
+  }
+  * { box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+  body, html { margin: 0; padding: 0; height: 100%; background: var(--bg-dark); color: var(--text-light); overflow-x: hidden; }
+
+  /* --- BACKGROUND --- */
+  .bg-container { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0f172a; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: float 10s infinite alternate; }
+  .blob-1 { width: 500px; height: 500px; background: var(--primary); top: -10%; left: -10%; }
+  .blob-2 { width: 400px; height: 400px; background: var(--secondary); bottom: -10%; right: -10%; animation-delay: 2s; }
+  .calligraphy { position: absolute; inset: 0; opacity: 0.15; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 800 800' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='1.5'%3E%3Cpath d='M769 229L1037 260.9M927 880L731 737 520 660 309 538 40 599 295 764 126 598 79 416 458 405 653 348 909 550 912 228 567 91 306 203 49 453 105 275 488 213 219 216 266 73 393 286 489 821 381 837 284 868 144 866 27 899 44 761 188 679 315 784 443 670 550 782 713 642 792 763 949 629 987 469 863 397 659 537 516 489 368 612 274 441 258 318 345 433 231 516 77 629 186 755 306 853 428 925 550 976 672 1006 794 1015 916 1002 1038 967 1159 911 1278 833 1395 733 1509 613 1619 473 1725 313 1827 133 1925 -67 2019 -287 2109 -527 2195 -787'/%3E%3C/g%3E%3C/svg%3E"); background-size: cover; pointer-events: none; }
+  @keyframes float { 0% { transform: translate(0,0); } 100% { transform: translate(20px,-20px); } }
+
+  /* UTILS */
+  .hidden { display: none !important; }
+  .overlay { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; z-index: 100; padding: 20px; backdrop-filter: blur(5px); }
+  .card { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); margin-bottom: 20px; }
+  
+  /* WA BUTTON */
+  .wa-float { position: fixed; bottom: 20px; right: 20px; background: #25D366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 30px; z-index: 200; text-decoration: none; animation: pulse 2s infinite; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.7); } 70% { box-shadow: 0 0 0 15px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+  /* LAYOUTS */
+  .app { max-width: 1400px; margin: 0 auto; padding: 20px; display: flex; gap: 20px; min-height: 100vh; }
+  .left { width: 380px; flex-shrink: 0; }
+  .right { flex: 1; }
+  
+  /* LANDING PAGE */
+  .landing-wrapper { display: flex; gap: 20px; width: 100%; max-width: 1200px; height: 80vh; }
+  .pricelist-section { overflow-y: auto; flex:1; }
+  .login-box { width: 350px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+
+  /* PRICELIST ITEMS */
+  .price-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+  .price-cat { margin-top: 15px; margin-bottom: 8px; color: var(--gold); font-weight: 700; font-size: 0.85rem; border-bottom: 1px dashed var(--gold); padding-bottom:4px; }
+
+  /* FORM ELEMENTS */
+  input, select { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white; outline: none; }
+  input:focus, select:focus { border-color: var(--primary); }
+  button { width: 100%; padding: 12px; border-radius: 10px; border: 0; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+  button:hover { transform: translateY(-2px); }
+  .text-link { background: none; color: #94a3b8; font-size: 0.9rem; text-decoration: underline; margin-top: 15px; display: inline-block; cursor: pointer; }
+
+  /* DASHBOARD ELEMENTS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+  .stat-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: center; }
+  .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--secondary); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+  th { text-align: left; color: #94a3b8; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+  .badge-Menunggu { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+  .badge-Konfirmasi { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+  .badge-Selesai { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c) !important; padding: 5px 10px; font-size: 0.8rem; width: auto; }
+
+  @media(max-width: 900px) { .landing-wrapper, .app { flex-direction: column; } .left { width: 100%; } .login-box { width: 100%; } }
+</style>
+</head>
+<body>
+
+<div class="bg-container">
+  <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="calligraphy"></div>
+</div>
+
+<a href="https://wa.me/6282271543811?text=Halo%20Imperium%20Lab" target="_blank" class="wa-float" id="waBtn"><i class="fab fa-whatsapp"></i></a>
+
+<div id="landingOverlay" class="overlay">
+  <div class="landing-wrapper">
+    <div class="card pricelist-section">
+      <h2 style="margin-top:0; color:var(--gold); border-bottom:1px solid var(--glass-border); padding-bottom:10px;">
+        <i class="fas fa-tags"></i> Daftar Layanan & Harga
+      </h2>
+      
+      <div class="price-cat">Scaling Gigi</div>
+      <div class="price-item"><span>Scaling Umum</span><span>Rp 200.000</span></div>
+      <div class="price-item"><span>Scaling Mhs/Siswa</span><span>Rp 50.000</span></div>
+
+      <div class="price-cat">Akrilik Denture</div>
+      <div class="price-item"><span>Plat + 1 Gigi</span><span>Rp 150.000</span></div>
+      <div class="price-item"><span>& Next (Tambah Gigi)</span><span>Rp 100.000</span></div>
+      <div class="price-item"><span>2 Gigi</span><span>Rp 300.000</span></div>
+      <div class="price-item"><span>3 Gigi</span><span>Rp 400.000</span></div>
+      <div class="price-item"><span>4 Gigi</span><span>Rp 500.000</span></div>
+      <div class="price-item"><span>5 Gigi</span><span>Rp 600.000</span></div>
+      <div class="price-item"><span>6 Gigi</span><span>Rp 700.000</span></div>
+      <div class="price-item"><span>7 Gigi</span><span>Rp 800.000</span></div>
+      <div class="price-item"><span>8 Gigi</span><span>Rp 900.000</span></div>
+      <div class="price-item"><span>9 Gigi</span><span>Rp 1.000.000</span></div>
+      <div class="price-item"><span>10 Gigi</span><span>Rp 1.100.000</span></div>
+      <div class="price-item"><span>Full RA / RB</span><span>Rp 1.500.000</span></div>
+      <div class="price-item"><span>Full RA & RB Comp</span><span>Rp 3.000.000</span></div>
+      <div class="price-item"><span>Repair</span><span>Rp 100k - 250k</span></div>
+      <div class="price-item"><span>Relaining</span><span>Rp 350.000</span></div>
+      <div class="price-item"><span>Rebasing</span><span>Rp 600.000</span></div>
+      <div class="price-item"><span>Retainer Busur Labial</span><span>Rp 400.000</span></div>
+
+      <div class="price-cat">Thermosen Denture</div>
+      <div class="price-item"><span>Sadel 1-2 Gigi</span><span>Rp 550.000</span></div>
+      <div class="price-item"><span>Bilateral 1-3 Gigi</span><span>Rp 750.000</span></div>
+      <div class="price-item"><span>4-7 Gigi</span><span>Rp 1.000.000</span></div>
+      <div class="price-item"><span>Full RA / RB</span><span>Rp 1.850.000</span></div>
+      <div class="price-item"><span>Full RA & RB Comp</span><span>Rp 3.800.000</span></div>
+
+      <div class="price-cat">Valpast Denture</div>
+      <div class="price-item"><span>Sadel 1-2 Gigi</span><span>Rp 490.000</span></div>
+      <div class="price-item"><span>Bilateral 1-3 Gigi</span><span>Rp 590.000</span></div>
+      <div class="price-item"><span>4-7 Gigi</span><span>Rp 880.000</span></div>
+    </div>
+
+    <div class="card login-box">
+      <div style="margin-bottom:20px;"><i class="fas fa-tooth fa-3x" style="color:var(--primary);"></i></div>
+      <h2 style="color:var(--gold); letter-spacing:1px;">IMPERIUM LAB</h2>
+      
+      <div id="loginFormView">
+        <input id="loginUser" placeholder="Username / Nama Pasien">
+        <input id="loginPass" type="password" placeholder="Password / No. HP">
+        <button id="loginBtn">Masuk Dashboard</button>
+        <div id="loginError" style="color:#ef4444; display:none; margin-top:10px;">Login Gagal!</div>
+        <div onclick="toggleAuth('register')" class="text-link">Daftar Pasien Baru</div>
+      </div>
+
+      <div id="registerFormView" class="hidden">
+        <input id="regName" placeholder="Nama Lengkap">
+        <input id="regPhone" type="number" placeholder="Nomor HP (Password)">
+        <button id="regCreate">Buat Akun</button>
+        <div id="regError" style="color:#ef4444; display:none; margin-top:10px;">Nama sudah terdaftar!</div>
+        <div onclick="toggleAuth('login')" class="text-link">Kembali Login</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app hidden" id="mainApp">
+  
+  <div class="left">
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <div style="background:var(--primary); padding:10px; border-radius:10px;"><i class="fas fa-calendar-plus"></i></div>
+        <h3 style="margin:0" id="sidebarTitle">Formulir</h3>
+      </div>
+
+      <form id="entryForm">
+        <label style="font-size:0.8rem; color:#cbd5e1;">Nama Pasien</label>
+        <input id="patientName" required placeholder="Nama...">
+        
+        <label style="font-size:0.8rem; color:#cbd5e1;">No. HP</label>
+        <input id="phone" placeholder="08xx...">
+        
+        <label style="font-size:0.8rem; color:#cbd5e1;">Lokasi Pelayanan</label>
+        <select id="location">
+          <option value="Klinik">Datang ke Klinik</option>
+          <option value="Homecare">Homecare (Di Rumah)</option>
+        </select>
+        
+        <label style="font-size:0.8rem; color:#cbd5e1;">Pilih Layanan</label>
+        <select id="service" onchange="updatePrice(this)">
+            <option value="0" disabled selected>-- Pilih --</option>
+            <optgroup label="Scaling">
+                <option value="200000">Scaling Umum (Rp 200.000)</option>
+                <option value="50000">Scaling Mhs/Siswa (Rp 50.000)</option>
+            </optgroup>
+            <optgroup label="Akrilik Denture">
+                <option value="150000">Plat + 1 Gigi (Rp 150.000)</option>
+                <option value="100000">& Next / Tambah (Rp 100.000)</option>
+                <option value="300000">2 Gigi (Rp 300.000)</option>
+                <option value="400000">3 Gigi (Rp 400.000)</option>
+                <option value="500000">4 Gigi (Rp 500.000)</option>
+                <option value="600000">5 Gigi (Rp 600.000)</option>
+                <option value="700000">6 Gigi (Rp 700.000)</option>
+                <option value="800000">7 Gigi (Rp 800.000)</option>
+                <option value="900000">8 Gigi (Rp 900.000)</option>
+                <option value="1000000">9 Gigi (Rp 1.000.000)</option>
+                <option value="1100000">10 Gigi (Rp 1.100.000)</option>
+                <option value="1500000">Full RA / RB (Rp 1.500.000)</option>
+                <option value="3000000">Full RA & RB Comp (Rp 3.000.000)</option>
+                <option value="100000">Repair (Rp 100k - 250k)</option>
+                <option value="350000">Relaining (Rp 350.000)</option>
+                <option value="600000">Rebasing (Rp 600.000)</option>
+                <option value="400000">Retainer Busur Labial (Rp 400.000)</option>
+            </optgroup>
+            <optgroup label="Thermosen Denture">
+                <option value="550000">Sadel 1-2 Gigi (Rp 550.000)</option>
+                <option value="750000">Bilateral 1-3 Gigi (Rp 750.000)</option>
+                <option value="1000000">4-7 Gigi (Rp 1.000.000)</option>
+                <option value="1850000">Full RA / RB (Rp 1.850.000)</option>
+                <option value="3800000">Full RA & RB Comp (Rp 3.800.000)</option>
+            </optgroup>
+            <optgroup label="Valpast Denture">
+                <option value="490000">Sadel 1-2 Gigi (Rp 490.000)</option>
+                <option value="590000">Bilateral 1-3 Gigi (Rp 590.000)</option>
+                <option value="880000">4-7 Gigi (Rp 880.000)</option>
+            </optgroup>
+        </select>
+        
+        <div style="display:flex; gap:10px;">
+          <input id="date" type="date" required>
+          <input id="time" type="time" required>
+        </div>
+
+        <label style="font-size:0.8rem; color:#cbd5e1;">Estimasi Biaya</label>
+        <input id="displayPrice" readonly style="background:rgba(255,255,255,0.05); font-weight:bold; color:var(--secondary);">
+        <input type="hidden" id="rawPrice">
+
+        <button type="submit"><i class="fab fa-whatsapp"></i> Simpan & Konfirmasi WA</button>
+      </form>
+      <button id="logoutBtn" style="background:transparent; border:1px solid #ef4444; color:#ef4444; margin-top:15px;">Keluar / Logout</button>
+    </div>
+  </div>
+
+  <div class="right">
+    
+    <div id="adminPanel" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Dashboard Admin</h2>
+        <div style="color:var(--gold); border:1px solid var(--gold); padding:5px 10px; border-radius:5px;">Admin Mode</div>
+      </div>
+
+      <div class="card">
+        <div class="stats-grid">
+          <div class="stat-box"><small>Pasien Hari Ini</small><div class="stat-val" id="vToday">0</div></div>
+          <div class="stat-box"><small>Omzet Hari Ini</small><div class="stat-val" id="rToday">Rp0</div></div>
+          <div class="stat-box"><small>Omzet Bulan Ini</small><div class="stat-val" id="rMonth">Rp0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 15px 0;">Riwayat Semua Pasien</h3>
+        <div style="overflow-x: auto;">
+          <table id="adminTable">
+            <thead>
+              <tr><th>Waktu</th><th>Nama/Lokasi</th><th>Layanan</th><th>Biaya</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="adminTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Grafik Kunjungan</h3>
+        <div style="height:200px;"><canvas id="visitChart"></canvas></div>
+      </div>
+    </div>
+
+    <div id="patientPanel" class="hidden">
+      <div class="card">
+        <h2 style="margin:0;">Halo, <span id="welcomeName">Pasien</span></h2>
+        <small style="color:#cbd5e1;">Berikut adalah informasi data Anda.</small>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--secondary); border-bottom:1px solid var(--glass-border); padding-bottom:10px; margin-top:0;">
+          <i class="fas fa-user"></i> Informasi Pribadi
+        </h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:0.9rem;">
+          <div style="color:#94a3b8;">Nama Lengkap:</div><div id="pName" style="font-weight:bold;">-</div>
+          <div style="color:#94a3b8;">Nomor HP:</div><div id="pPhone">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--gold); border-bottom:1px solid var(--glass-border); padding-bottom:10px; margin-top:0;">
+          <i class="fas fa-bell"></i> Status Pendaftaran Terakhir
+        </h3>
+        <div id="pStatusBox" style="text-align:center; padding:20px; color:#94a3b8;">
+          Belum ada pendaftaran.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px 0;">Riwayat Reservasi Saya</h3>
+        <div style="overflow-x: auto;">
+          <table id="patientTable">
+            <thead><tr><th>Tanggal</th><th>Layanan</th><th>Status</th></tr></thead>
+            <tbody id="patientTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ADMIN_USER="admin", ADMIN_PASS="@lhid@y@h12", WA="6282271543811";
+  
+  // Helpers
+  const getPatients=()=>JSON.parse(localStorage.getItem('pts')||'[]');
+  const savePatients=(d)=>localStorage.setItem('pts',JSON.stringify(d));
+  const getEntries=()=>JSON.parse(localStorage.getItem('ents')||'[]');
+  const saveEntries=(d)=>localStorage.setItem('ents',JSON.stringify(d));
+  const $=id=>document.getElementById(id);
+  const formatRp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+
+  // SINKRONISASI HARGA
+  function updatePrice(el){
+    const val = el.value;
+    $('rawPrice').value = val;
+    $('displayPrice').value = formatRp(val);
+  }
+
+  // AUTH
+  function toggleAuth(v){
+    $('loginError').style.display='none'; $('regError').style.display='none';
+    if(v==='register'){ $('loginFormView').classList.add('hidden'); $('registerFormView').classList.remove('hidden'); }
+    else{ $('loginFormView').classList.remove('hidden'); $('registerFormView').classList.add('hidden'); }
+  }
+
+  $('loginBtn').onclick=()=>{
+    const u=$('loginUser').value.trim(), p=$('loginPass').value.trim();
+    if(u===ADMIN_USER && p===ADMIN_PASS) loginSuccess(false);
+    else {
+      const found=getPatients().find(x=>x.u===u && x.p===p);
+      if(found) loginSuccess(true, u, found.p); else $('loginError').style.display='block';
+    }
+  };
+
+  $('regCreate').onclick=()=>{
+    const u=$('regName').value.trim(), p=$('regPhone').value.trim();
+    if(!u||!p) return alert("Lengkapi data!");
+    const pts=getPatients();
+    if(pts.find(x=>x.u===u)){ $('regError').style.display='block'; return; }
+    pts.push({u,p}); savePatients(pts); alert("Berhasil! Silakan Login."); toggleAuth('login');
+  };
+
+  function loginSuccess(isPatient, name='', phone=''){
+    $('landingOverlay').classList.add('hidden');
+    $('mainApp').classList.remove('hidden');
+    $('waBtn').classList.add('hidden');
+
+    // LOGIKA PEMISAHAN DASHBOARD
+    if(isPatient){
+      // TAMPILKAN PASIEN, SEMBUNYIKAN ADMIN
+      $('patientPanel').classList.remove('hidden');
+      $('adminPanel').classList.add('hidden');
+      
+      $('patientName').value=name; $('patientName').readOnly=true; 
+      $('phone').value=phone; $('phone').readOnly=true;
+      $('sidebarTitle').innerText="Buat Reservasi";
+      
+      // Isi Info Profil
+      $('welcomeName').innerText=name;
+      $('pName').innerText=name;
+      $('pPhone').innerText=phone;
+      
+    } else {
+      // TAMPILKAN ADMIN, SEMBUNYIKAN PASIEN
+      $('adminPanel').classList.remove('hidden');
+      $('patientPanel').classList.add('hidden');
+      
+      $('patientName').readOnly=false; $('phone').readOnly=false; 
+      $('patientName').value=''; $('phone').value='';
+      $('sidebarTitle').innerText="Input Data Pasien";
+    }
+    
+    render(isPatient, name);
+    if(!isPatient) renderChart();
+  }
+  
+  $('logoutBtn').onclick=()=>location.reload();
+
+  // FORM
+  const now=new Date(); $('date').value=now.toISOString().slice(0,10); $('time').value=now.toTimeString().slice(0,5);
+
+  $('entryForm').onsubmit=(e)=>{
+    e.preventDefault();
+    let pr=$('rawPrice').value; if(!pr) pr=0;
+    const nm=$('patientName').value, svc=$('service').options[$('service').selectedIndex].text;
+    const loc=$('location').value, dt=$('date').value, tm=$('time').value;
+
+    const ent={ id:Date.now(), name:nm, service:svc, location:loc, price:Number(pr), date:dt, time:tm, status:'Menunggu' };
+    const arr=getEntries(); arr.unshift(ent); saveEntries(arr);
+    
+    // Refresh tampilan
+    const isPat = !$('patientPanel').classList.contains('hidden');
+    render(isPat, nm);
+
+    const txt=`Halo Admin,%0A%0AKonfirmasi reservasi:%0A- Nama: *${nm}*%0A- Layanan: ${svc}%0A- Lokasi: ${loc}%0A- Jadwal: ${dt} / ${tm}%0A- Estimasi: ${formatRp(pr)}%0A%0AMohon diproses.`;
+    window.open(`https://wa.me/${WA}?text=${txt}`,'_blank');
+  };
+
+  // RENDER LOGIC (TERPISAH)
+  function render(isPatient, myName){
+    const all=getEntries();
+    
+    if(isPatient){
+      // RENDER TABEL PASIEN
+      const myData = all.filter(x=>x.name===myName);
+      const tb = $('patientTbody'); tb.innerHTML='';
+      
+      // Update Status Box
+      if(myData.length > 0){
+        const last = myData[0];
+        let msg = "", color="";
+        if(last.status==='Menunggu'){ msg="Pendaftaran terkirim. Menunggu verifikasi Admin."; color="#f59e0b"; }
+        else if(last.status==='Konfirmasi'){ msg="Selamat! Data Anda telah TERVERIFIKASI."; color="#3b82f6"; }
+        else { msg="Pelayanan Selesai."; color="#10b981"; }
+        
+        $('pStatusBox').innerHTML = `<h2 style="color:${color}; margin:0;">${last.status}</h2><p>${msg}</p><p>Layanan: ${last.service}</p>`;
+      } else {
+        $('pStatusBox').innerHTML = "Belum ada pendaftaran.";
+      }
+
+      myData.forEach(x=>{
+        let row = `<tr><td>${x.date}<br><small>${x.time}</small></td><td>${x.service}</td><td><span class="badge badge-${x.status}">${x.status}</span></td></tr>`;
+        tb.innerHTML += row;
+      });
+
+    } else {
+      // RENDER TABEL ADMIN
+      const tb = $('adminTbody'); tb.innerHTML='';
+      let v=0, rt=0, rm=0; const n=new Date();
+      
+      all.forEach((x, i)=>{
+        let d=new Date(x.date);
+        if(d.toDateString()===n.toDateString()){v++; rt+=x.price;}
+        if(d.getMonth()===n.getMonth()) rm+=x.price;
+        
+        let row = `<tr>
+          <td>${x.date}<br><small>${x.time}</small></td>
+          <td><b>${x.name}</b><br><small style="color:var(--gold)">${x.location}</small></td>
+          <td>${x.service}</td>
+          <td>${formatRp(x.price)}</td>
+          <td><span class="badge badge-${x.status}">${x.status}</span></td>
+          <td>
+            <button onclick="upd(${i})" style="padding:4px 8px; margin-right:5px;"><i class="fas fa-sync"></i></button>
+            <button onclick="del(${i})" class="btn-danger"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>`;
+        tb.innerHTML += row;
+      });
+      
+      $('vToday').innerText=v; $('rToday').innerText=formatRp(rt); $('rMonth').innerText=formatRp(rm);
+    }
+  }
+
+  window.upd=i=>{ const a=getEntries(); const s=['Menunggu','Konfirmasi','Selesai']; let ix=s.indexOf(a[i].status); a[i].status=s[(ix+1)%3]; saveEntries(a); render(false); };
+  window.del=i=>{ if(confirm("Hapus?")){ const a=getEntries(); a.splice(i,1); saveEntries(a); render(false); renderChart(); } };
+
+  let chart;
+  function renderChart(){
+    const ctx=$('visitChart').getContext('2d'); const a=getEntries();
+    const l=[],d=[]; for(let i=13;i>=0;i--){ let dt=new Date(); dt.setDate(dt.getDate()-i); let k=dt.toISOString().slice(0,10); l.push(k.slice(5)); d.push(a.filter(e=>e.date===k).length); }
+    if(chart) chart.destroy();
+    chart=new Chart(ctx,{type:'line',data:{labels:l,datasets:[{data:d,borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.2)',fill:true,tension:0.4}]},options:{plugins:{legend:false},maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,0.1)'}}}}});
+  }
+</script>
+</body>
+</html>
